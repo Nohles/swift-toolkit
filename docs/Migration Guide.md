@@ -2,7 +2,74 @@
 
 All migration steps necessary in reading apps to upgrade to major versions of the Swift Readium toolkit will be documented in this file.
 
-<!-- ## Unreleased -->
+## Unreleased
+
+### Streamed Readium Web Publications (EPUB profile)
+
+Streamed Web Publications opened from a remote `manifest.json` URL (as opposed to a packaged `.webpub` archive) are now handled correctly when they conform to the [EPUB profile](https://readium.org/webpub-manifest/profiles/epub.html).
+
+#### Opening a streamed manifest
+
+No change is required if you already open publications with `AssetRetriever` and `PublicationOpener` using an HTTP(S) URL. Pass the manifest URL and hint the media type when known:
+
+```swift
+let manifestURL = HTTPURL(string: "https://example.org/pub/manifest.json")!
+let asset = try await assetRetriever.retrieve(
+    url: manifestURL,
+    hints: FormatHints(mediaType: .readiumWebPubManifest)
+).get()
+let publication = try await publicationOpener.open(
+    asset: asset,
+    allowUserInteraction: false,
+    sender: nil
+).get()
+```
+
+The manifest **must** include a `self` link so the toolkit can resolve reading-order resources against the publication base URL. This link is now preserved for streamed publications (it is still removed from packaged `.webpub` files).
+
+#### Positions with `WebPositionsService`
+
+For streamed publications, the toolkit no longer runs `EPUBPositionsService`, which would download every HTML resource to estimate positions. Instead, it uses the new `WebPositionsService` when the manifest declares a positions web service:
+
+```json
+{
+  "links": [
+    {
+      "href": "~readium/positions.json",
+      "type": "application/vnd.readium.position-list+json"
+    }
+  ]
+}
+```
+
+The positions document is fetched from the server (relative to the manifest `self` URL) and exposed through the usual `Publication` APIs:
+
+```swift
+let positions = try await publication.positions().get()
+let total = positions.count
+let current = navigator.currentLocation?.locations.position
+```
+
+Publications served by the [Readium Publication Server](https://github.com/readium/publication-server) already include this link. If you operate your own streaming backend, you must expose a [Readium position list](https://readium.org/architecture/models/locators/positions/) at the URL declared in the manifest.
+
+To wire the service manually (for example when building a `Publication` yourself), register the factory on your `PublicationServicesBuilder`:
+
+```swift
+servicesBuilder.setPositionsServiceFactory(WebPositionsService.makeFactory())
+```
+
+The factory returns `nil` when the manifest has no positions link, in which case `publication.positions()` falls back to reading the positions resource directly from the manifest link, if present.
+
+#### Search and Content are disabled for streamed manifests
+
+`ContentSearchService` and `DefaultContentService` are no longer enabled for streamed Web Publications, even when the reading order is HTML. Enabling them would trigger a full crawl of the remote server, which is inappropriate for streaming.
+
+If your app relied on full-text search or the Content API (for example TTS) on streamed EPUB-profile Web Publications, you need an alternative strategy:
+
+* Download and open the publication as a local package (`.epub` or `.webpub`), where `EPUBPositionsService`, search, and content services are available.
+* Implement search on the server side and expose results through your own UI, independent of Readium's `SearchService`.
+
+Packaged Web Publications (`.webpub` archives) are unaffected: they still use `EPUBPositionsService` and enable search/content when the reading order is HTML.
 
 ## 3.9.0
 
