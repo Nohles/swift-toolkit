@@ -79,7 +79,7 @@ for name in "${PODSPECS[@]}"; do
     info "  ✓ ${dest_dir}/${name}.podspec"
 done
 
-if git diff --quiet && git diff --cached --quiet; then
+if git diff --quiet && git diff --cached --quiet && [[ -z "$(git ls-files --others --exclude-standard)" ]]; then
     info "No changes to commit in podspecs repo."
     exit 0
 fi
