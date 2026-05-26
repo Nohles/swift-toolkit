@@ -2,7 +2,19 @@
 
 All notable changes to this project will be documented in this file. Take a look at [the migration guide](docs/Migration%20Guide.md) to upgrade between two major versions.
 
-<!-- ## [Unreleased] -->
+## [Unreleased]
+
+### Added
+
+#### Shared
+
+* `WebPositionsService` fetches position lists from a remote Readium positions web service declared in the manifest (for streamed Web Publications).
+
+### Fixed
+
+#### Streamer
+
+* Fixed parsing of streamed Web Publications with the EPUB profile. Streamed manifests now keep the `self` link, use `WebPositionsService` when a positions web service is declared, and no longer enable `EPUBPositionsService` or full-text search/content services that would crawl the remote server.
 
 ## [3.9.0] - 2026-05-12
 
