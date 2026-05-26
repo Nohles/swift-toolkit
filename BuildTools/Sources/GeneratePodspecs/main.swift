@@ -42,7 +42,7 @@ func render(_ m: ModuleSpec) -> String {
     lines.append("  s.summary       = \"\(m.summary)\"")
     lines.append("  s.homepage      = \"http://readium.github.io\"")
     lines.append("  s.author        = { \"Readium\" => \"contact@readium.org\" }")
-    lines.append("  s.source        = { :git => \"https://github.com/readium/swift-toolkit.git\", :tag => s.version }")
+    lines.append("  s.source        = { :git => \"https://github.com/Nohles/swift-toolkit.git\", :tag => s.version }")
     lines.append("  s.requires_arc  = true")
 
     if !m.resourceBundles.isEmpty {

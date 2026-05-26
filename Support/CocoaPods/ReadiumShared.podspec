@@ -4,12 +4,12 @@
 Pod::Spec.new do |s|
 
   s.name          = "ReadiumShared"
-  s.version       = "3.9.0"
+  s.version       = "3.9.1-nohles.1"
   s.license       = "BSD 3-Clause License"
   s.summary       = "Readium Shared"
   s.homepage      = "http://readium.github.io"
   s.author        = { "Readium" => "contact@readium.org" }
-  s.source        = { :git => "https://github.com/readium/swift-toolkit.git", :tag => s.version }
+  s.source        = { :git => "https://github.com/Nohles/swift-toolkit.git", :tag => s.version }
   s.requires_arc  = true
   s.resource_bundles = {
     'ReadiumShared' => ['Sources/Shared/Resources/**'],
@@ -23,7 +23,7 @@ Pod::Spec.new do |s|
   s.xcconfig      = { 'HEADER_SEARCH_PATHS' => '$(SDKROOT)/usr/include/libxml2' }
   s.pod_target_xcconfig = { 'OTHER_SWIFT_FLAGS' => '-package-name Readium' }
 
-  s.dependency 'ReadiumInternal', '~> 3.9.0'
+  s.dependency 'ReadiumInternal', '~> 3.9.1-nohles.1'
   s.dependency 'Minizip', '~> 1.0.0'
   s.dependency 'SwiftSoup', '~> 2.11.0'
   s.dependency 'ReadiumFuzi', '~> 4.0.0'

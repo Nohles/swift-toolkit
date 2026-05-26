@@ -4,12 +4,12 @@
 Pod::Spec.new do |s|
 
   s.name          = "ReadiumAdapterGCDWebServer"
-  s.version       = "3.9.0"
+  s.version       = "3.9.1-nohles.1"
   s.license       = "BSD 3-Clause License"
   s.summary       = "Adapter to use GCDWebServer as an HTTP server in Readium"
   s.homepage      = "http://readium.github.io"
   s.author        = { "Readium" => "contact@readium.org" }
-  s.source        = { :git => "https://github.com/readium/swift-toolkit.git", :tag => s.version }
+  s.source        = { :git => "https://github.com/Nohles/swift-toolkit.git", :tag => s.version }
   s.requires_arc  = true
   s.source_files  = "Sources/Adapters/GCDWebServer/**/*.{m,h,swift}"
   s.swift_version = '5.10'
@@ -18,8 +18,8 @@ Pod::Spec.new do |s|
   s.xcconfig      = { 'HEADER_SEARCH_PATHS' => '$(SDKROOT)/usr/include/libxml2' }
   s.pod_target_xcconfig = { 'OTHER_SWIFT_FLAGS' => '-package-name Readium' }
 
-  s.dependency 'ReadiumInternal', '~> 3.9.0'
-  s.dependency 'ReadiumShared', '~> 3.9.0'
+  s.dependency 'ReadiumInternal', '~> 3.9.1-nohles.1'
+  s.dependency 'ReadiumShared', '~> 3.9.1-nohles.1'
   s.dependency 'ReadiumGCDWebServer', '~> 4.0.0'
 
 end
