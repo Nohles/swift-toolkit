@@ -372,7 +372,7 @@ struct UserPreferences<
             Section {
                 if let scroll = scroll {
                     toggleRow(
-                        title: "Scroll",
+                        title: "Continuous scroll",
                         preference: scroll,
                         commit: commit
                     )

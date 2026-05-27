@@ -349,4 +349,31 @@ class EPUBSettingsTests: XCTestCase {
             CSSLayout(language: "zh-tw", stylesheets: .cjkVertical, readingProgression: .rtl)
         )
     }
+
+    func testScrollDefaultsToPaginated() {
+        let settings = EPUBSettings(
+            preferences: EPUBPreferences(),
+            defaults: EPUBDefaults(scroll: false),
+            metadata: Metadata(title: "Fake title")
+        )
+        XCTAssertFalse(settings.scroll)
+    }
+
+    func testScrollPreferenceOverridesDefaults() {
+        let settings = EPUBSettings(
+            preferences: EPUBPreferences(scroll: true),
+            defaults: EPUBDefaults(scroll: false),
+            metadata: Metadata(title: "Fake title")
+        )
+        XCTAssertTrue(settings.scroll)
+    }
+
+    func testScrollDefaultsUsedWhenPreferenceIsNil() {
+        let settings = EPUBSettings(
+            preferences: EPUBPreferences(scroll: nil),
+            defaults: EPUBDefaults(scroll: false),
+            metadata: Metadata(title: "Fake title")
+        )
+        XCTAssertFalse(settings.scroll)
+    }
 }

@@ -12,6 +12,10 @@ All notable changes to this project will be documented in this file. Take a look
 
 ### Fixed
 
+#### Navigator
+
+* Fixed reflowable EPUB scroll vs paginated mode for streamed Web Publications. Resources are now always served through the navigator's WebView server so Readium CSS is injected; loading them directly from the publication's HTTP `baseURL` ignored user settings such as `scroll`.
+
 #### Streamer
 
 * Fixed parsing of streamed Web Publications with the EPUB profile. Streamed manifests now keep the `self` link, use `WebPositionsService` when a positions web service is declared, and no longer enable `EPUBPositionsService` or full-text search/content services that would crawl the remote server. See [the migration guide](docs/Migration%20Guide.md#streamed-readium-web-publications-epub-profile).

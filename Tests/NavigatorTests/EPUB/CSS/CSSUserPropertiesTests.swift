@@ -109,6 +109,13 @@ class CSSUserPropertiesTests: XCTestCase {
         XCTAssertEqual(CSSUserProperties().css(), nil)
     }
 
+    func testPagedViewUsesPaginatedCSSFlag() {
+        XCTAssertEqual(
+            CSSUserProperties(view: .paged).cssProperties()["--USER__view"],
+            "readium-paged-on"
+        )
+    }
+
     func testGenerateMinimalInlineCSSProperties() {
         XCTAssertEqual(
             CSSUserProperties(

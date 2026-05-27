@@ -66,16 +66,12 @@ enum EPUBScriptScope {
             formatSniffer: formatSniffer
         )
 
-        if let url = publication.baseURL {
-            // The publication already has an HTTP base URL (e.g. served
-            // remotely). Use it directly; the server only needs to serve
-            // assets.
-            publicationBaseURL = url
-        } else {
-            // Serve publication resources.
-            publicationBaseURL = server.serve(at: UUID().uuidString) { [weak self] in
-                await self?.serve(href: $0)
-            }
+        // Always serve publication resources through the WebView server so
+        // Readium CSS (pagination, user settings, etc.) is injected. Streamed
+        // publications expose an HTTP `baseURL`, but loading resources directly
+        // from it would bypass `injectReadiumCSS` and ignore scroll mode.
+        publicationBaseURL = server.serve(at: UUID().uuidString) { [weak self] in
+            await self?.serve(href: $0)
         }
     }
 

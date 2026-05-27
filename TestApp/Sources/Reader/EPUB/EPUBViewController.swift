@@ -38,6 +38,7 @@ class EPUBViewController: VisualReaderViewController<EPUBNavigatorViewController
             initialLocation: locator,
             config: EPUBNavigatorViewController.Configuration(
                 preferences: initialPreferences,
+                defaults: EPUBDefaults(scroll: false),
                 editingActions: EditingAction.defaultActions
                     .appending(EditingAction(
                         title: "Highlight",
