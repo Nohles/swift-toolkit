@@ -48,7 +48,10 @@ final class LibraryService: Loggable {
         sender: UIViewController?
     ) async throws -> (Publication, Format) {
         do {
-            let asset = try await readium.assetRetriever.retrieve(url: url).get()
+            let asset = try await readium.assetRetriever.retrieve(
+                url: url,
+                hints: formatHints(for: url)
+            ).get()
 
             let publication = try await readium.publicationOpener.open(
                 asset: asset,
@@ -61,6 +64,16 @@ final class LibraryService: Loggable {
         } catch {
             throw LibraryError.openFailed(error)
         }
+    }
+
+    /// Remote `manifest.json` resources require an explicit RWPM format hint
+    /// before they can be opened as streamed publications.
+    private func formatHints(for url: AbsoluteURL) -> FormatHints {
+        guard url.url.lastPathComponent == "manifest.json" else {
+            return FormatHints()
+        }
+
+        return FormatHints(mediaType: .readiumWebPubManifest)
     }
 
     /// Checks if the publication is not still locked by a DRM.
