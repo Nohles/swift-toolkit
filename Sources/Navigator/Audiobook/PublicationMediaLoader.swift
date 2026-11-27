@@ -70,41 +70,33 @@ final class PublicationMediaLoader: NSObject, AVAssetResourceLoaderDelegate, Log
 
     // MARK: - Requests Management
 
-    private typealias CancellableRequest = (request: AVAssetResourceLoadingRequest, task: Task<Void, Never>)
+    private typealias CancellableRequest = (href: AnyURL, task: Task<Void, Never>)
 
-    /// List of on-going loading requests.
-    private var requests: [AnyURL: [CancellableRequest]] = [:]
+    /// On-going loading requests, keyed by the identity of the AVFoundation request.
+    ///
+    /// The key must not be derived from the resource URL: AVFoundation reports cancellations with the absolute
+    /// request URL, while the link used to start the request can be relative. A URL key made `didCancel` miss the
+    /// task, so a cancelled range kept downloading to the end of the resource.
+    private var requests: [ObjectIdentifier: CancellableRequest] = [:]
 
     /// Adds a new loading request.
-    private func registerRequest<T: URLConvertible>(_ request: AVAssetResourceLoadingRequest, task: Task<Void, Never>, for href: T) {
+    private func registerRequest(_ request: AVAssetResourceLoadingRequest, task: Task<Void, Never>, for href: AnyURL) {
         dispatchPrecondition(condition: .onQueue(queue))
 
-        let href = href.anyURL.normalized
-        var reqs: [CancellableRequest] = requests[href] ?? []
-        reqs.append((request, task))
-        requests[href] = reqs
+        requests[ObjectIdentifier(request)] = (href.normalized, task)
     }
 
     /// Terminates and removes the given loading request, cancelling it if necessary.
     private func finishRequest(_ request: AVAssetResourceLoadingRequest) {
         dispatchPrecondition(condition: .onQueue(queue))
 
-        guard
-            let href = request.request.url?.audioHREF,
-            var reqs = requests[href],
-            let index = reqs.firstIndex(where: { req, _ in req == request })
-        else {
+        guard let req = requests.removeValue(forKey: ObjectIdentifier(request)) else {
             return
         }
-
-        let req = reqs.remove(at: index)
         req.task.cancel()
 
-        if reqs.isEmpty {
-            resources.removeValue(forKey: href)
-            requests.removeValue(forKey: href)
-        } else {
-            requests[href] = reqs
+        if !requests.values.contains(where: { $0.href == req.href }) {
+            resources.removeValue(forKey: req.href)
         }
     }
 
@@ -127,7 +119,7 @@ final class PublicationMediaLoader: NSObject, AVAssetResourceLoaderDelegate, Log
         if let infoRequest = loadingRequest.contentInformationRequest {
             fillInfo(infoRequest, of: loadingRequest, using: res, link: link)
         } else if let dataRequest = loadingRequest.dataRequest {
-            fillData(dataRequest, of: loadingRequest, using: res, link: link)
+            fillData(dataRequest, of: loadingRequest, using: res, href: href)
         }
 
         return true
@@ -155,7 +147,7 @@ final class PublicationMediaLoader: NSObject, AVAssetResourceLoaderDelegate, Log
         }
     }
 
-    private func fillData(_ dataRequest: AVAssetResourceLoadingDataRequest, of request: AVAssetResourceLoadingRequest, using resource: Resource, link: Link) {
+    private func fillData(_ dataRequest: AVAssetResourceLoadingDataRequest, of request: AVAssetResourceLoadingRequest, using resource: Resource, href: AnyURL) {
         let range: Range<UInt64>?
         if dataRequest.currentOffset == 0, dataRequest.requestsAllDataToEndOfResource {
             range = nil
@@ -170,6 +162,11 @@ final class PublicationMediaLoader: NSObject, AVAssetResourceLoaderDelegate, Log
             )
 
             queue.async { [weak self] in
+                // A cancelled request has already been removed by `didCancel`, and AVFoundation must not
+                // receive a response for it.
+                guard !request.isCancelled else {
+                    return
+                }
                 switch result {
                 case .success:
                     request.finishLoading()
@@ -181,7 +178,7 @@ final class PublicationMediaLoader: NSObject, AVAssetResourceLoaderDelegate, Log
             }
         }
 
-        registerRequest(request, task: task, for: link.url())
+        registerRequest(request, task: task, for: href)
     }
 
     func resourceLoader(_ resourceLoader: AVAssetResourceLoader, didCancel loadingRequest: AVAssetResourceLoadingRequest) {
