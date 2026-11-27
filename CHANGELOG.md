@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file. Take a look
 
 ## [Unreleased]
 
+## [3.9.1-nohles.3] - 2026-11-27
+
+### Fixed
+
+#### Navigator
+
+* Audiobook: cancelled resource-loading requests now stop downloading. Requests were registered under a relative URL but cancelled by absolute URL, so superseded ranges kept streaming and slowed playback start.
+
 ## [3.9.1-nohles.2] - 2026-05-26
 
 ### Added
